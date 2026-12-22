@@ -73,8 +73,8 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
 
     const scene = new Scene();
     const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-    camera.position.set(6, 5.2, 6);
-    camera.lookAt(0, 1.2, 0);
+    camera.position.set(6, 5, 6);
+    camera.lookAt(0, 1, 0);
 
     // Unlit, flat faces: the same three tones as the SVG drawing (lid, front, side), like a printed diagram.
     const stack = new Group();

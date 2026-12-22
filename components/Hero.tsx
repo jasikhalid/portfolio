@@ -44,7 +44,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="enter relative mx-auto mt-10 aspect-[4/5] w-full max-w-[19rem] lg:absolute lg:bottom-20 lg:right-12 lg:top-20 lg:mt-0 lg:aspect-auto lg:w-[42%] lg:max-w-none" style={d(200)}>
+      <div className="enter relative mx-auto mt-10 aspect-[4/5] w-full max-w-[19rem] lg:absolute lg:bottom-36 lg:right-12 lg:top-6 lg:mt-0 lg:aspect-auto lg:w-[42%] lg:max-w-none" style={d(200)}>
         <HeroFigure>
           <ModuleStack className="h-full w-full overflow-visible" />
         </HeroFigure>
