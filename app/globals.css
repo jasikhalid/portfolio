@@ -213,7 +213,7 @@ p { text-wrap: pretty; }
 @keyframes hero-exit { to { opacity: var(--hx-o); transform: translateY(var(--hx-y)) scale(var(--hx-s)); } }
 @keyframes spread { to { transform: translateY(calc(var(--n) * -20px)); } }
 @keyframes say { from { opacity: 0.08; } } /* nearly invisible until the scroll reaches each word */
-@keyframes slide { to { transform: translateX(-33%); } }
+@keyframes slide { to { transform: translateX(calc(-1 * clamp(10rem, 24vw, 24rem))); } } /* total drift: always slower than the scroll */
 @keyframes draw-y { from { transform: scaleY(0); } }
 
 /* Selected work: case files stack like records filed on top of each other. Desktop only, and only when the window is
