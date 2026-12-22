@@ -41,7 +41,8 @@ export default function ModuleStack({ className = "" }: { className?: string }) 
         const f = faces(z);
         const top = i === slabs.length - 1;
         return (
-          <g key={name} className="slab" style={{ "--d": `${120 + (slabs.length - 1 - i) * 90}ms` } as React.CSSProperties}>
+          <g key={name} className="spread" style={{ "--n": i - (slabs.length - 1) / 2 } as React.CSSProperties}>
+          <g className="slab" style={{ "--d": `${120 + (slabs.length - 1 - i) * 90}ms` } as React.CSSProperties}>
             <polygon points={f.right} style={{ fill: "var(--sunken)", ...edge }} />
             <polygon points={f.left} style={{ fill: top ? "var(--signal)" : "var(--raised)", ...edge }} />
             <polygon points={f.top} style={{ fill: top ? "var(--ink)" : "var(--paper)", ...edge }} />
@@ -52,6 +53,7 @@ export default function ModuleStack({ className = "" }: { className?: string }) 
                 <tspan dx="6" style={{ fill: top ? "var(--on-signal)" : "var(--muted)" }}>{model}</tspan>
               </text>
             </g>
+          </g>
           </g>
         );
       })}
