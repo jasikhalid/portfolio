@@ -236,13 +236,12 @@ p { text-wrap: pretty; }
 }
 @keyframes file-away { to { transform: scale(0.94); opacity: 0.45; } }
 
-/* Tool rows drift in opposite directions all the time and pause under the pointer. Each row holds its list twice, so
+/* Tool rows drift in opposite directions all the time; HoverSpeed runs them faster under the mouse. Each row holds its list twice, so
    moving by half its width loops without a seam. Reduced motion: they stay still. */
 .slide-rows { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   .slide-left { animation: slide 200s linear infinite; }
   .slide-right { animation: slide 254s linear infinite reverse; } /* longer list, so more time for the same speed */
-  .slide-rows:hover > p { animation-play-state: paused; }
 }
 
 /* The name, sized so its letters fill the container. */
