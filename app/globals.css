@@ -152,7 +152,7 @@ p { text-wrap: pretty; }
 @keyframes pulse { 50% { opacity: 0.35; } }
 
 /* ── Scroll motion ──────────────────────────────────────────────────────────────────────────────────────────────
-   One easing (--ease-out), 0.4–0.8s, 16–40px. Everything is transform/opacity (plus one text colour) and progressive:
+   One easing (--ease-out), 0.4–0.8s, 16–40px. Everything is transform/opacity only and progressive:
    - Reveals: hidden only under html[data-rv], which the inline script in layout.tsx sets; it reveals once.
    - Hero exit, progress bar, timeline line, stacked case files: CSS scroll-driven animations (no JS, no scroll
      listeners). Browsers without animation-timeline just show the static page.
@@ -190,9 +190,9 @@ p { text-wrap: pretty; }
     .spread { animation: spread linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
 
     /* Statement: pinned for one extra screen while its words light up in order. */
-    .say { height: 200vh; view-timeline-name: --say; }
+    .say { height: 200vh; view-timeline-name: --say; view-timeline-inset: 0px; } /* 0px: ignore scroll-padding, so words wait until pinned */
     .say-pin { position: sticky; top: 0; min-height: 100vh; }
-    .say-word { animation: say linear both; animation-timeline: --say; animation-range: contain calc(var(--w) * 1%) contain calc(var(--w) * 1% + 18%); }
+    .say-word { animation: say linear both; animation-timeline: --say; animation-range: contain calc(var(--w) * 1%) contain calc(var(--w) * 1% + 12%); }
 
     /* Tool rows slide in opposite directions as they cross the window. */
     .slide-rows { view-timeline-name: --rows; }
@@ -212,7 +212,7 @@ p { text-wrap: pretty; }
 }
 @keyframes hero-exit { to { opacity: var(--hx-o); transform: translateY(var(--hx-y)) scale(var(--hx-s)); } }
 @keyframes spread { to { transform: translateY(calc(var(--n) * -20px)); } }
-@keyframes say { from { color: color-mix(in srgb, var(--ink) 50%, var(--paper)); } } /* unlit words still pass 3:1 */
+@keyframes say { from { opacity: 0.08; } } /* nearly invisible until the scroll reaches each word */
 @keyframes slide { to { transform: translateX(-33%); } }
 @keyframes draw-y { from { transform: scaleY(0); } }
 
