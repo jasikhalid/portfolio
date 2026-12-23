@@ -79,6 +79,12 @@ export const hero = {
 };
 
 // Oldest first, like an Odoo statusbar. The last stage is the current one.
+// The large sentence between the hero and the work. The accent part is coloured.
+export const statement = {
+  lead: "I start with the business problem, then build the software a business",
+  accent: "actually runs on every day.",
+};
+
 export const stages: Stage[] = [
   { id: "study", label: "B.Sc. Computer Science", period: "2022–25" },
   { id: "fullstack", label: "Full-stack work", period: "2024–25" },

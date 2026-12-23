@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 /* Black and cream tokens. Every text pair passes WCAG AA; most pass AAA. */
-:root {
+:root,
+:root[data-theme="dark"] .invert-tone {
   color-scheme: light;
   --paper: #f4eedf;
   --raised: #faf7ef;
@@ -39,7 +40,8 @@
     --lift: 0 24px 48px -24px rgb(0 0 0 / 0.7);
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root:not([data-theme="dark"]) .invert-tone {
   color-scheme: dark;
   --paper: #0f0f0e;
   --raised: #1a1a18;
@@ -52,6 +54,23 @@
   --posted: #5cc497;
   --lift: 0 24px 48px -24px rgb(0 0 0 / 0.7);
 }
+/* .invert-tone flips a block to the opposite theme (contact, footer, menu). System dark needs the light set spelled out. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .invert-tone {
+    color-scheme: light;
+    --paper: #f4eedf;
+    --raised: #faf7ef;
+    --sunken: #e9e1cc;
+    --ink: #111111;
+    --muted: #56524a;
+    --rule: #d6ccb4;
+    --signal: #7a5a28;
+    --on-signal: #faf7ef;
+    --posted: #1c6447;
+    --lift: 0 1px 0 rgb(17 17 17 / 0.05), 0 24px 48px -24px rgb(17 17 17 / 0.3);
+  }
+}
+.invert-tone { background: var(--paper); color: var(--ink); }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
 body {
@@ -167,6 +186,14 @@ p { text-wrap: pretty; }
       transform-origin: left; animation: draw linear both; animation-timeline: scroll(root);
     }
 
+    /* Module stack drawing opens up while the hero scrolls away (the 3D version does the same in HeroScene). */
+    .spread { animation: spread linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+
+    /* Statement: pinned for one extra screen while its words light up in order. */
+    .say { height: 200vh; view-timeline-name: --say; view-timeline-inset: 0px; } /* 0px: ignore scroll-padding, so words wait until pinned */
+    .say-pin { position: sticky; top: 0; min-height: 100vh; }
+    .say-word { animation: say linear both; animation-timeline: --say; animation-range: contain calc(var(--w) * 1%) contain calc(var(--w) * 1% + 12%); }
+
     /* Hero exit: drifts down (so it moves slower than the page), shrinks slightly and fades as you scroll past. */
     .hero-exit {
       --hx-y: 6vh; --hx-s: 0.985; --hx-o: 0.5;
@@ -179,6 +206,9 @@ p { text-wrap: pretty; }
   }
 }
 @keyframes hero-exit { to { opacity: var(--hx-o); transform: translateY(var(--hx-y)) scale(var(--hx-s)); } }
+@keyframes spread { to { transform: translateY(calc(var(--n) * -20px)); } }
+@keyframes say { from { opacity: 0.08; } } /* nearly invisible until the scroll reaches each word */
+@keyframes slide { to { transform: translateX(-50%); } }
 @keyframes draw-y { from { transform: scaleY(0); } }
 
 /* Selected work: case files stack like records filed on top of each other. Desktop only, and only when the window is
@@ -205,6 +235,34 @@ p { text-wrap: pretty; }
   }
 }
 @keyframes file-away { to { transform: scale(0.94); opacity: 0.45; } }
+
+/* Tool rows drift in opposite directions all the time; HoverSpeed runs them faster under the mouse. Each row holds its list twice, so
+   moving by half its width loops without a seam. Reduced motion: they stay still. */
+.slide-rows { overflow-x: clip; }
+@media (prefers-reduced-motion: no-preference) {
+  .slide-left { animation: slide 200s linear infinite; }
+  .slide-right { animation: slide 254s linear infinite reverse; } /* longer list, so more time for the same speed */
+}
+
+/* The name, sized so its letters fill the container. */
+.wordmark { container-type: inline-size; }
+.wordmark p { display: flex; justify-content: space-between; overflow: clip; font-size: 17.4cqw; font-weight: 700; line-height: 0.8; letter-spacing: -0.06em; text-transform: uppercase; user-select: none; }
+.wordmark span { display: block; }
+.wordmark span:last-child { letter-spacing: 0; } /* otherwise the last letter hangs past the edge and is clipped */
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-enter span { animation: letter 900ms var(--ease-out) both; animation-delay: calc(150ms + var(--l) * 35ms); }
+  html[data-rv] .rise span { transition: transform 800ms var(--ease-out); transition-delay: calc(var(--l) * 35ms); }
+  html[data-rv] .rise:not([data-shown]) span { transform: translateY(105%); }
+}
+@keyframes letter { from { transform: translateY(105%); } }
+
+/* Full-screen menu: wipes down, then its links rise in order. The page behind it doesn't scroll. */
+html:has(.menu[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] { animation: menu 450ms var(--ease-out); }
+  .menu[open] .menu-item { animation: enter 500ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+}
+@keyframes menu { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 
 dialog::backdrop { background: rgb(10 10 9 / 0.55); backdrop-filter: blur(2px); }
 

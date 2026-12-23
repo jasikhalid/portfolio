@@ -18,13 +18,16 @@ import {
 } from "three";
 import { modules as MODULES } from "@/content/site";
 
-// The one 3D moment: the module slabs start apart and settle into a single stack, then follow the pointer.
+// The one 3D moment: the module slabs start apart and settle into a single stack, follow the pointer, and open up
+// again (with a slow turn) as the page scrolls away.
 // Loaded lazily by HeroFigure only on capable desktop devices. Renders on demand and pauses when hidden.
 
 const SIZE = 1.5;
 const THICK = 0.24;
-const GAP_START = 0.55;
+const GAP_START = 0.4;
 const GAP_END = 0.2;
+const GAP_OPEN = 0.32; // added to the gap once the hero is fully scrolled past
+const TURN = 0.7; // radians turned over the same scroll
 const ASSEMBLE_MS = 1600;
 
 function cssVar(name: string) {
@@ -70,8 +73,8 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
 
     const scene = new Scene();
     const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
-    camera.position.set(6, 5.2, 6);
-    camera.lookAt(0, 1.2, 0);
+    camera.position.set(6, 5, 6);
+    camera.lookAt(0, 1, 0);
 
     // Unlit, flat faces: the same three tones as the SVG drawing (lid, front, side), like a printed diagram.
     const stack = new Group();
@@ -125,7 +128,7 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
       if (!width || !height) return;
       renderer.setSize(width, height, false);
       const aspect = width / height;
-      const view = 2.15;
+      const view = 1.8;
       camera.left = -view * aspect;
       camera.right = view * aspect;
       camera.top = view;
@@ -138,6 +141,7 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
     let pointerY = 0;
     let rotY = 0;
     let rotX = 0;
+    let open = 0;
     const start = performance.now();
     let frame = 0;
     let visible = true;
@@ -146,7 +150,9 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
     function render(now: number) {
       frame = 0;
       const t = Math.min(1, (now - start) / ASSEMBLE_MS);
-      const gap = GAP_START + (GAP_END - GAP_START) * ease(t);
+      const scrolled = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.8)));
+      open += (scrolled - open) * 0.14;
+      const gap = GAP_START + (GAP_END - GAP_START) * ease(t) + GAP_OPEN * open;
       for (const { mesh, line, i } of slabs) {
         // Each slab settles a little later than the one below it.
         const local = ease(Math.min(1, Math.max(0, (now - start - i * 90) / ASSEMBLE_MS)));
@@ -156,13 +162,14 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
       }
       rotY += (pointerX * 0.45 - rotY) * 0.08;
       rotX += (pointerY * 0.12 - rotX) * 0.08;
-      stack.rotation.set(rotX, rotY, 0);
+      stack.rotation.set(rotX, rotY + TURN * open, 0);
+      stack.position.y = (-GAP_OPEN * open * (slabs.length - 1)) / 2; // stay centred while opening
       renderer.render(scene, camera);
       if (!readySent) {
         readySent = true;
         onReady();
       }
-      const settling = t < 1 || Math.abs(pointerX * 0.45 - rotY) > 0.001 || Math.abs(pointerY * 0.12 - rotX) > 0.001;
+      const settling = t < 1 || Math.abs(scrolled - open) > 0.001 || Math.abs(pointerX * 0.45 - rotY) > 0.001 || Math.abs(pointerY * 0.12 - rotX) > 0.001;
       if (settling) request();
     }
 
@@ -186,6 +193,7 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
     const onVisibility = () => request();
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("scroll", request, { passive: true }); // request() renders at most once per frame
 
     // Rebuild colours when the theme changes (system or the palette's override).
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -207,6 +215,7 @@ export default function HeroScene({ onReady }: { onReady: () => void }) {
       media.removeEventListener("change", retheme);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", request);
       slabs.forEach((s) => s.materials.forEach((m) => { m.map?.dispose(); m.dispose(); }));
       disposables.forEach((d) => d.dispose());
       renderer.dispose();

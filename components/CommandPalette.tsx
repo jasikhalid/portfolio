@@ -12,7 +12,7 @@ export function openPalette() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
-function setTheme(theme: "light" | "dark" | "system") {
+export function setTheme(theme: "light" | "dark" | "system") {
   const root = document.documentElement;
   try {
     if (theme === "system") localStorage.removeItem("theme");
@@ -28,7 +28,7 @@ function go(href: string) {
 }
 
 // A modal <dialog> gives the focus trap, Esc to close and an inert page for free.
-// The same palette is the mobile menu, so there is one navigation component to keep accessible.
+// Phones and tablets use the full-screen Menu instead; the palette stays reachable from the 404 page and by keyboard.
 export default function CommandPalette() {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -135,11 +135,10 @@ export default function CommandPalette() {
         onClick={open}
         aria-haspopup="dialog"
         aria-controls="command-palette"
-        className="flex min-h-11 items-center gap-3 rounded-sm border border-rule px-3 text-sm transition-colors duration-fast hover:border-ink"
+        className="hidden min-h-11 items-center gap-3 rounded-sm border border-rule px-3 text-sm transition-colors duration-fast hover:border-ink lg:flex"
       >
-        <span className="lg:hidden">Menu</span>
-        <span className="hidden lg:inline">Jump to</span>
-        <kbd className="hidden rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-[11px] text-muted sm:inline" suppressHydrationWarning>
+        Jump to
+        <kbd className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-[11px] text-muted" suppressHydrationWarning>
           {mac ? "⌘K" : "Ctrl K"}
         </kbd>
       </button>

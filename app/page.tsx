@@ -2,7 +2,10 @@ import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Experience from "@/components/Experience";
 import Hero from "@/components/Hero";
+import Record from "@/components/Record";
 import Skills from "@/components/Skills";
+import Statement from "@/components/Statement";
+import ToolRows from "@/components/ToolRows";
 import Work from "@/components/Work";
 import { contact, site, skills } from "@/content/site";
 
@@ -26,11 +29,14 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
       <Hero />
+      <Record />
+      <Statement />
       <Work />
+      <ToolRows />
       <Skills />
       <Experience />
       <About />
-      <Contact />
+      <div className="invert-tone relative"><Contact /></div>
     </>
   );
 }
